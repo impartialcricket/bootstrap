@@ -24,16 +24,21 @@ gh auth login \
     --scopes user:email \
     --web
 
-# Retrieve identity
+# Retrieve GitHub identity
 username=$(gh api user --jq '.login')
+userid=$(gh api user --jq '.id')
 
-email=$(gh api user/emails \
-    --jq '.[] | select(.primary == true and .verified == true) | .email')
-
-if [[ -z "$username" || -z "$email" ]]; then
+if [[ -z "$username" || -z "$userid" ]]; then
     echo "ERROR: Could not retrieve GitHub identity."
     exit 1
 fi
+
+# GitHub private commit email
+email="${userid}+${username}@users.noreply.github.com"
+
+# Configure Git globally
+git config --global user.name "$username"
+git config --global user.email "$email"
 
 # Persist Git identity, not authentication credentials
 git config --global user.name "$username"
